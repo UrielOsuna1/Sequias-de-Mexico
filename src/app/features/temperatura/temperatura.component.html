@@ -1,0 +1,135 @@
+<header class="page-head">
+  <span class="eyebrow">Aprendizaje automático · Tema: temperatura</span>
+  <h1>Algoritmo de aprendizaje supervisado</h1>
+  <p class="lede">
+    Regresión lineal entrenada con <strong>descenso de gradiente</strong>, implementada desde cero,
+    que aprende a predecir la temperatura media mensual a partir de datos históricos etiquetados.
+  </p>
+</header>
+
+@if (cargando) {
+  <p class="loading">Cargando datos de temperatura…</p>
+}
+
+@if (!cargando) {
+  <section class="card note-card">
+    <h2>¿Qué es y por qué es "supervisado"?</h2>
+    <p>
+      En aprendizaje supervisado, el modelo aprende a partir de ejemplos donde ya conocemos la
+      respuesta correcta (la <strong>etiqueta</strong>). Aquí, cada ejemplo es un mes histórico
+      con su temperatura real observada. El algoritmo compara su propia predicción contra ese valor
+      real, calcula el error y ajusta sus parámetros para reducirlo — una y otra vez, durante miles
+      de <em>épocas</em> de entrenamiento.
+    </p>
+    <ol>
+      <li><strong>Variables de entrada (features):</strong> mes del año (codificado como seno/coseno para capturar la estacionalidad) y el tiempo transcurrido (para capturar la tendencia).</li>
+      <li><strong>Etiqueta (target):</strong> la temperatura media real de ese mes, en °C.</li>
+      <li><strong>Entrenamiento:</strong> descenso de gradiente ajusta los pesos <code>w</code> y el sesgo <code>b</code> minimizando el error cuadrático medio (MSE).</li>
+      <li><strong>Validación:</strong> el modelo se evalúa contra el 20% de los datos más recientes, que nunca vio durante el entrenamiento.</li>
+    </ol>
+  </section>
+
+  <div class="controls card">
+    <div class="control">
+      <label for="epocas">Épocas de entrenamiento</label>
+      <select id="epocas" [(ngModel)]="epocas" (ngModelChange)="entrenar()">
+        <option [ngValue]="500">500</option>
+        <option [ngValue]="1500">1,500</option>
+        <option [ngValue]="3000">3,000</option>
+        <option [ngValue]="6000">6,000</option>
+      </select>
+    </div>
+    <div class="control">
+      <label for="lr">Tasa de aprendizaje (α)</label>
+      <select id="lr" [(ngModel)]="tasaAprendizaje" (ngModelChange)="entrenar()">
+        <option [ngValue]="0.02">0.02</option>
+        <option [ngValue]="0.05">0.05</option>
+        <option [ngValue]="0.08">0.08</option>
+        <option [ngValue]="0.15">0.15</option>
+      </select>
+    </div>
+    <div class="control">
+      <label for="horizonte">Horizonte de predicción</label>
+      <select id="horizonte" [(ngModel)]="horizonteMeses" (ngModelChange)="entrenar()">
+        <option [ngValue]="12">12 meses</option>
+        <option [ngValue]="24">24 meses</option>
+        <option [ngValue]="36">36 meses</option>
+      </select>
+    </div>
+  </div>
+
+  @if (entrenando) {
+    <p class="loading">Entrenando modelo…</p>
+  }
+
+  @if (!entrenando && modelo) {
+    <section class="card">
+      <div class="section-head">
+        <h2>Curva de aprendizaje</h2>
+        <p>El error (MSE) del modelo debe disminuir época tras época conforme ajusta sus parámetros.</p>
+      </div>
+      <app-learning-curve-chart [historial]="modelo.historial" style="--chart-height: 220px"></app-learning-curve-chart>
+    </section>
+
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <span class="metric-label">Error entrenamiento (MSE)</span>
+        <span class="metric-value">{{ modelo.mseEntrenamiento.toFixed(3) }}</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Error validación (RMSE)</span>
+        <span class="metric-value">{{ modelo.rmseValidacion.toFixed(2) }}°C</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">R² (validación)</span>
+        <span class="metric-value">{{ (modelo.r2Validacion * 100).toFixed(1) }}%</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Ejemplos entren. / valid.</span>
+        <span class="metric-value">{{ modelo.nEntrenamiento }} / {{ modelo.nValidacion }}</span>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 20px">
+      <div class="section-head">
+        <h2>Ecuación aprendida por el modelo</h2>
+        <p>Estos son los parámetros (pesos y sesgo) que el algoritmo encontró por sí mismo.</p>
+      </div>
+      <p class="ecuacion mono">{{ ecuacion }}</p>
+    </section>
+
+    <section class="card" style="margin-top: 20px">
+      <div class="section-head">
+        <h2>Histórico + predicción de temperatura</h2>
+        <p>Línea sólida: temperatura real observada. Línea punteada: predicción del modelo entrenado.</p>
+      </div>
+      <app-temperature-chart
+        [historico]="chartHistorico"
+        [prediccion]="chartPrediccion"
+        style="--chart-height: 360px"
+      ></app-temperature-chart>
+    </section>
+
+    <section class="card" style="margin-top: 20px">
+      <div class="section-head">
+        <h2>Predicciones a futuro</h2>
+      </div>
+      <div class="hitos">
+        @for (p of hitosFuturos; track p.fecha) {
+          <div class="hito">
+            <span class="hito-fecha mono">{{ fechaCorta(p.fecha) }}</span>
+            <span class="hito-tag">{{ p.tempEstimada.toFixed(1) }}°C</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="card note-card" style="margin-top: 20px">
+      <p class="disclaimer">
+        Los datos de temperatura usados en esta pantalla son un dataset ilustrativo (estacionalidad +
+        tendencia + ruido aleatorio), pensado para demostrar el funcionamiento del algoritmo de
+        aprendizaje supervisado paso a paso. No provienen de un registro meteorológico oficial.
+      </p>
+    </section>
+  }
+}

@@ -1,0 +1,92 @@
+<header class="page-head">
+  <span class="eyebrow">Predicción estadística</span>
+  <h1>¿Habrá sequía en los próximos años?</h1>
+  <p class="lede">
+    Estimación basada en la tendencia y la estacionalidad del histórico 2003–2026. No es un
+    pronóstico meteorológico ni climático: es una proyección estadística de patrones pasados.
+  </p>
+</header>
+
+<div class="controls card">
+  <div class="control">
+    <label for="ambito">Ámbito</label>
+    <select id="ambito" [(ngModel)]="ambito" (ngModelChange)="onCambio()">
+      <option>Nacional</option>
+      @for (e of entidades; track e) {
+        <option [value]="e">{{ e }}</option>
+      }
+    </select>
+  </div>
+  <div class="control">
+    <label for="horizonte">Horizonte</label>
+    <select id="horizonte" [(ngModel)]="horizonteAnios" (ngModelChange)="onCambio()">
+      <option [ngValue]="1">1 año</option>
+      <option [ngValue]="2">2 años</option>
+      <option [ngValue]="3">3 años</option>
+    </select>
+  </div>
+</div>
+
+@if (!cargando && resultado) {
+  <section class="card">
+    <div class="section-head">
+      <h2>Histórico + proyección · {{ ambito }}</h2>
+      <p>La línea sólida es el dato observado; la punteada es la proyección, con banda de incertidumbre (~80%).</p>
+    </div>
+    <app-forecast-chart
+      [historico]="chartHistorico"
+      [forecast]="resultado.forecast"
+      style="--chart-height: 360px"
+    ></app-forecast-chart>
+  </section>
+
+  <section class="card" style="margin-top: 20px">
+    <div class="section-head">
+      <h2>Riesgo estimado por horizonte</h2>
+      <p>Probabilidad de estar en sequía (D0+) y en sequía moderada o peor (D1+) según la proyección.</p>
+    </div>
+    <div class="hitos">
+      @for (h of hitos; track h.etiqueta) {
+        <div class="hito">
+          <span class="hito-tag">{{ h.etiqueta }}</span>
+          <span class="hito-fecha mono">{{ fechaCorta(h.fecha) }}</span>
+          <div class="hito-badge" [style.background]="riesgo(h.valor).color">
+            {{ riesgo(h.valor).label }}
+          </div>
+          <div class="hito-prob">
+            <div class="prob-row">
+              <span>P(sequía D0+)</span>
+              <div class="bar"><div class="fill" [style.width.%]="h.probSequia * 100"></div></div>
+              <span class="mono">{{ (h.probSequia * 100).toFixed(0) }}%</span>
+            </div>
+            <div class="prob-row">
+              <span>P(moderada+ D1+)</span>
+              <div class="bar"><div class="fill severa" [style.width.%]="h.probSevera * 100"></div></div>
+              <span class="mono">{{ (h.probSevera * 100).toFixed(0) }}%</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="card note-card">
+    <h2>Cómo se calcula esta proyección</h2>
+    <p>{{ tendenciaDescripcion }}</p>
+    <ol>
+      <li>Se promedian las lecturas quincenales a un valor mensual de severidad (escala 0–5).</li>
+      <li>Se ajusta una <strong>tendencia lineal</strong> por mínimos cuadrados sobre toda la serie histórica disponible.</li>
+      <li>Se calcula la <strong>estacionalidad</strong>: cuánto se desvía cada mes del año respecto a la tendencia, en promedio histórico.</li>
+      <li>La proyección futura combina tendencia + estacionalidad; la banda de incertidumbre y las probabilidades usan la dispersión de los errores históricos del propio modelo.</li>
+    </ol>
+    <p class="disclaimer">
+      Esta es una estimación estadística de largo plazo, no un pronóstico meteorológico.
+      Fenómenos como El Niño/La Niña, cambios en precipitación o políticas de manejo hídrico
+      pueden desviar la realidad de esta proyección de forma significativa.
+    </p>
+  </section>
+}
+
+@if (cargando) {
+  <p class="loading">Calculando proyección…</p>
+}

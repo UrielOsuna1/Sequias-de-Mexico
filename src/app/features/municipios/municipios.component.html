@@ -1,0 +1,76 @@
+<header class="page-head">
+  <span class="eyebrow">Detalle municipal</span>
+  <h1>Busca tu municipio</h1>
+  <p class="lede">Consulta el histórico y una proyección a 12 meses para cualquiera de los {{ fechas.length ? '2,400+' : '' }} municipios registrados.</p>
+</header>
+
+<div class="search card">
+  <input
+    type="search"
+    placeholder="Escribe un municipio o estado, p. ej. Obregón, Sonora"
+    [(ngModel)]="busqueda"
+    (ngModelChange)="onBuscar()"
+  />
+  @if (seleccionado) {
+    <button class="btn ghost" (click)="limpiar()">Limpiar</button>
+  }
+
+  @if (resultados.length) {
+    <ul class="dropdown">
+      @for (m of resultados; track m.cve) {
+        <li (click)="seleccionar(m)">
+          <strong>{{ m.nombre }}</strong>
+          <span>{{ m.entidad }}</span>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+@if (cargando) {
+  <p class="loading">Cargando catálogo de municipios (~2,470)…</p>
+}
+
+@if (seleccionado && ultimoDato) {
+  <section class="card hero-mun">
+    <div class="hero-num">
+      <span class="hero-label">{{ seleccionado.nombre }}, {{ seleccionado.entidad }}</span>
+      <div class="hero-value" [style.color]="color(ultimoDato.avg)">{{ label(ultimoDato.avg) }}</div>
+      <span class="hero-tag mono">Última lectura: {{ fechaCorta(ultimoDato.fecha) }}</span>
+    </div>
+    @if (proyeccion12m) {
+      <div class="hero-forecast">
+        <span class="hero-label">Proyección a 12 meses</span>
+        <div class="hero-value small" [style.color]="riesgo(proyeccion12m.valor).color">
+          {{ riesgo(proyeccion12m.valor).label }}
+        </div>
+        <span class="hero-tag mono">P(sequía) {{ (proyeccion12m.probSequia * 100).toFixed(0) }}%</span>
+      </div>
+    }
+  </section>
+
+  <section class="card" style="margin-top: 20px">
+    <div class="section-head">
+      <h2>Franja histórica</h2>
+    </div>
+    <app-severity-stripes [puntos]="puntosStripes" style="--stripe-height: 40px"></app-severity-stripes>
+  </section>
+
+  @if (forecastMunicipio) {
+    <section class="card" style="margin-top: 20px">
+      <div class="section-head">
+        <h2>Histórico + proyección a 12 meses</h2>
+        <p>Basado en la tendencia y estacionalidad propias de este municipio.</p>
+      </div>
+      <app-forecast-chart
+        [historico]="chartHistoricoMunicipio"
+        [forecast]="forecastMunicipio.forecast"
+        style="--chart-height: 320px"
+      ></app-forecast-chart>
+    </section>
+  } @else {
+    <p class="loading" style="margin-top: 16px">
+      Este municipio no tiene suficientes datos históricos para calcular una proyección confiable.
+    </p>
+  }
+}
