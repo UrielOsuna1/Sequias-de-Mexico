@@ -1,0 +1,42 @@
+<div class="shell">
+  <aside class="sidebar" [class.open]="navOpen">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">💧</span>
+      <div class="brand-text">
+        <strong>Monitor de Sequía</strong>
+        <span>México · 2003–2023</span>
+      </div>
+    </div>
+
+    <nav>
+      <a routerLink="/panel" routerLinkActive="active" (click)="closeNav()">
+        <span class="icon" aria-hidden="true">◆</span> Panel
+      </a>
+      <a routerLink="/historico" routerLinkActive="active" (click)="closeNav()">
+        <span class="icon" aria-hidden="true">〜</span> Histórico
+      </a>
+      <a routerLink="/prediccion" routerLinkActive="active" (click)="closeNav()">
+        <span class="icon" aria-hidden="true">→</span> Predicción
+      </a>
+      <a routerLink="/municipios" routerLinkActive="active" (click)="closeNav()">
+        <span class="icon" aria-hidden="true">▤</span> Municipios
+      </a>
+      <a routerLink="/temperatura" routerLinkActive="active" (click)="closeNav()">
+        <span class="icon" aria-hidden="true">🌡</span> Temperatura (ML)
+      </a>
+      <a routerLink="/clasificacion" routerLinkActive="active" (click)="closeNav()">
+        <span class="icon" aria-hidden="true">🤖</span> Clasificación (ML)
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p>Fuente: reportes quincenales de sequía por municipio. Datos históricos, sin cobertura garantizada mes a mes.</p>
+    </div>
+  </aside>
+
+  <button class="nav-toggle" (click)="toggleNav()" aria-label="Abrir menú">☰</button>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

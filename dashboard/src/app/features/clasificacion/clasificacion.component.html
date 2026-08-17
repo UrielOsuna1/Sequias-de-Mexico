@@ -1,0 +1,156 @@
+<header class="page-head">
+  <span class="eyebrow">Aprendizaje automático · Clasificación (Python / scikit-learn)</span>
+  <h1>Predicción de severidad por municipio</h1>
+  <p class="lede">
+    Modelo de clasificación supervisada entrenado con el histórico limpio del almacén de datos
+    (ETL), que predice la categoría de sequía esperada en el siguiente periodo para cada uno de
+    los 2,478 municipios.
+  </p>
+</header>
+
+@if (cargando) {
+  <p class="loading">Cargando resultados del modelo…</p>
+}
+
+@if (!cargando && resultado) {
+  <section class="card note-card">
+    <h2>¿Qué está prediciendo el modelo?</h2>
+    <p>
+      Para cada municipio, el modelo <strong>{{ resultado.modelo_usado }}</strong> usa los 3
+      niveles de severidad más recientes, la tendencia reciente, el mes del año y la entidad,
+      para clasificar el siguiente periodo en una de tres categorías:
+      <strong>Sin sequía</strong>, <strong>D0 · Anormalmente seco</strong> o
+      <strong>D1+ · Moderada o peor</strong>. Se evaluó contra datos de 2021-2026 que el modelo
+      nunca vio durante el entrenamiento (hasta 2021).
+    </p>
+  </section>
+
+  <section class="metrics-grid">
+    <div class="metric-card">
+      <span class="metric-label">Accuracy (datos nunca vistos)</span>
+      <span class="metric-value">{{ (metricaMejorModelo!.accuracy * 100).toFixed(1) }}%</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">F1-score (macro)</span>
+      <span class="metric-value">{{ (metricaMejorModelo!.f1_macro * 100).toFixed(1) }}%</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Municipios con riesgo de empeorar</span>
+      <span class="metric-value">{{ totalEnRiesgo }} / {{ totalMunicipios }}</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Generado</span>
+      <span class="metric-value small">{{ resultado.generado }}</span>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top: 20px">
+    <div class="section-head">
+      <h2>Importancia de variables</h2>
+      <p>Qué tanto pesa cada variable en la decisión del modelo (Random Forest).</p>
+    </div>
+    <div class="importancia-list">
+      @for (v of resultado.importancia_variables; track v.variable) {
+        <div class="importancia-row">
+          <span class="importancia-nombre mono">{{ v.variable }}</span>
+          <div class="importancia-bar-track">
+            <div class="importancia-bar" [style.width.%]="v.importancia * 100"></div>
+          </div>
+          <span class="importancia-valor">{{ (v.importancia * 100).toFixed(1) }}%</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="card" style="margin-top: 20px">
+    <div class="section-head">
+      <h2>Matriz de confusión</h2>
+      <p>Filas: clase real. Columnas: clase predicha por el modelo. Conjunto de prueba (2021-2026).</p>
+    </div>
+    <table class="cm-table">
+      <thead>
+        <tr>
+          <th></th>
+          @for (nombre of nombresClases; track nombre) {
+            <th>{{ nombre }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of filasMatrizConfusion; track fila.real) {
+          <tr>
+            <th>{{ fila.real }}</th>
+            @for (v of fila.valores; track $index) {
+              <td>{{ v | number }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card" style="margin-top: 20px">
+    <div class="section-head">
+      <h2>Buscar predicción por municipio</h2>
+      <p>Predicción de severidad para el periodo inmediato siguiente al último dato disponible.</p>
+    </div>
+
+    <div class="buscador">
+      <input
+        type="text"
+        placeholder="Buscar municipio o entidad…"
+        [(ngModel)]="busqueda"
+        (ngModelChange)="filtrar()"
+      />
+      <label class="check">
+        <input type="checkbox" [(ngModel)]="soloEmpeoran" (ngModelChange)="filtrar()" />
+        Solo municipios con riesgo de empeorar
+      </label>
+    </div>
+
+    <div class="tabla-municipios">
+      <table>
+        <thead>
+          <tr>
+            <th>Municipio</th>
+            <th>Entidad</th>
+            <th>Estado actual</th>
+            <th>Predicción siguiente periodo</th>
+            <th>Confianza</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of resultados; track p.cve_municipio) {
+            <tr>
+              <td>{{ p.municipio }}</td>
+              <td>{{ p.entidad }}</td>
+              <td>
+                <span class="tag" [style.background]="color(p.clase_actual)">{{ p.clase_actual }}</span>
+              </td>
+              <td>
+                <span class="tag" [style.background]="color(p.clase_predicha)">{{ p.clase_predicha_label }}</span>
+              </td>
+              <td>{{ (p.confianza * 100).toFixed(0) }}%</td>
+            </tr>
+          }
+          @if (!resultados.length) {
+            <tr>
+              <td colspan="5" class="vacio">Sin resultados para ese filtro.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Mostrando hasta 50 resultados. Refina la búsqueda para acotar.</p>
+  </section>
+
+  <section class="card note-card" style="margin-top: 20px">
+    <p class="disclaimer">
+      Esta predicción proviene de un modelo de clasificación (Random Forest / Árbol de Decisión)
+      entrenado en Python sobre el almacén de datos generado por el ETL, no de la regresión
+      estadística usada en la pantalla "Predicción". Ambos enfoques son complementarios: uno
+      clasifica en categorías de riesgo, el otro proyecta el valor continuo con banda de
+      incertidumbre.
+    </p>
+  </section>
+}

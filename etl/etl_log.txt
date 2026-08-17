@@ -1,0 +1,21 @@
+2026-08-17 00:11:17,784 | INFO | Extrayendo archivos fuente desde /home/claude/build/data
+2026-08-17 00:11:17,864 | INFO | Extracción completa: 385 registros nacionales, 32 entidades, 2478 municipios x 385 fechas, 280 registros de temperatura
+2026-08-17 00:11:17,873 | INFO | Nacional: 385 -> 385 registros tras limpiar nulos/duplicados
+2026-08-17 00:11:17,915 | INFO | Entidades: 12320 -> 12320 registros tras limpiar nulos/duplicados
+2026-08-17 00:11:22,513 | INFO | Municipios: 5230 registros con valor centinela -1 convertidos a nulo (0.548%)
+2026-08-17 00:11:22,940 | INFO | Municipios: 954030 -> 948800 registros tras eliminar nulos y duplicados
+2026-08-17 00:11:23,081 | INFO | Temperatura: 280 -> 280 registros tras limpiar nulos/duplicados
+2026-08-17 00:11:23,085 | INFO | Catálogo de municipios: 2478 -> 2478 tras eliminar duplicados
+2026-08-17 00:11:23,090 | INFO | Cargado: tabla 'serie_nacional' con 385 filas
+2026-08-17 00:11:23,121 | INFO | Cargado: tabla 'lecturas_entidad' con 12320 filas
+2026-08-17 00:11:25,706 | INFO | Cargado: tabla 'lecturas_municipio' con 948800 filas
+2026-08-17 00:11:25,710 | INFO | Cargado: tabla 'temperatura_nacional' con 280 filas
+2026-08-17 00:11:25,715 | INFO | Cargado: tabla 'catalogo_municipios' con 2478 filas
+2026-08-17 00:11:26,399 | INFO | Almacén de datos creado en: /home/claude/build/sequias.db
+2026-08-17 00:11:26,399 | INFO | ============================================================
+2026-08-17 00:11:26,399 | INFO | RESUMEN DEL ETL
+2026-08-17 00:11:26,399 | INFO | ============================================================
+2026-08-17 00:11:26,399 | INFO | Serie nacional:        385 registros
+2026-08-17 00:11:26,399 | INFO | Series por entidad:    12320 registros (32 entidades)
+2026-08-17 00:11:26,399 | INFO | Lecturas municipales:  948800 registros (2478 municipios)
+2026-08-17 00:11:26,399 | INFO | Temperatura nacional:  280 registros

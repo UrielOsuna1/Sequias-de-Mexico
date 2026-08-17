@@ -1,0 +1,76 @@
+<header class="page-head">
+  <span class="eyebrow">Panel nacional</span>
+  <h1>¿Cómo está la sequía en México hoy?</h1>
+  <p class="lede">
+    Estado más reciente del monitoreo por municipio, y su evolución desde 2003.
+  </p>
+</header>
+
+@if (!cargando && actual) {
+  <section class="hero card">
+    <div class="hero-num">
+      <span class="hero-label">Índice nacional de severidad</span>
+      <div class="hero-value" [style.color]="color(actual.avg)">{{ actual.avg.toFixed(2) }}</div>
+      <span class="hero-tag">{{ label(actual.avg) }} · {{ fechaCorta(actual.fecha) }}</span>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">{{ actual.pctD1plus.toFixed(0) }}%</span>
+        <span class="stat-label">del territorio en sequía moderada o peor (D1+)</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" [class.up]="tendenciaSigno === 'up'" [class.down]="tendenciaSigno === 'down'">
+          @if (tendenciaSigno === 'up') { ↑ }
+          @if (tendenciaSigno === 'down') { ↓ }
+          @if (tendenciaSigno === 'flat') { → }
+        </span>
+        <span class="stat-label">{{ tendenciaTexto }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card stripes-section">
+    <div class="section-head">
+      <h2>Franja histórica de severidad</h2>
+      <p>Cada línea vertical es una quincena entre 2003 y 2023. El color sigue la escala oficial de sequía (D0–D4).</p>
+    </div>
+    <app-severity-stripes [puntos]="puntosNacional" style="--stripe-height: 64px"></app-severity-stripes>
+    <div class="legend">
+      <span class="chip" style="background: var(--d-none)"></span> Sin sequía
+      <span class="chip" style="background: var(--d0)"></span> D0
+      <span class="chip" style="background: var(--d1)"></span> D1
+      <span class="chip" style="background: var(--d2)"></span> D2
+      <span class="chip" style="background: var(--d3)"></span> D3
+      <span class="chip" style="background: var(--d4)"></span> D4
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Estados más afectados ahora</h2>
+      <ul class="ranking">
+        @for (r of ranking; track r.nombre) {
+          <li>
+            <span class="dot" [style.background]="color(r.valor)"></span>
+            <span class="nombre">{{ r.nombre }}</span>
+            <span class="valor mono">{{ r.valor.toFixed(2) }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="card cta-card">
+      <h2>¿Qué esperar en los próximos meses?</h2>
+      <p>
+        A partir de la tendencia y la estacionalidad histórica, la sección de
+        Predicción estima el rumbo probable de la sequía por estado.
+      </p>
+      <a routerLink="/prediccion" class="btn">Ver predicción →</a>
+      <a routerLink="/historico" class="btn ghost">Explorar histórico</a>
+    </div>
+  </section>
+}
+
+@if (cargando) {
+  <p class="loading">Cargando datos históricos…</p>
+}

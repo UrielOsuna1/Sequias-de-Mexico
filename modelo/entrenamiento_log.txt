@@ -1,0 +1,12 @@
+2026-08-17 00:12:19,425 | INFO | Leyendo lecturas_municipio desde /home/claude/build/sequias.db
+2026-08-17 00:12:22,396 | INFO | Registros cargados: 948800
+2026-08-17 00:12:23,743 | INFO | Filas descartadas por no tener histórico previo (lags): 7434
+2026-08-17 00:12:23,869 | INFO | Corte temporal en 2021-05-31 -> train: 751215 filas (hasta 2021-05-15), test: 190151 filas (desde 2021-05-31)
+2026-08-17 00:12:23,871 | INFO | Entrenando Árbol de Decisión ...
+2026-08-17 00:12:24,663 | INFO | Árbol de Decisión -> accuracy=0.8682, precision_macro=0.8140, recall_macro=0.8132, f1_macro=0.8136
+2026-08-17 00:12:24,747 | INFO | Entrenando Random Forest ...
+2026-08-17 00:13:08,635 | INFO | Random Forest -> accuracy=0.8689, precision_macro=0.8167, recall_macro=0.8115, f1_macro=0.8140
+2026-08-17 00:13:08,730 | INFO | Reporte de evaluación guardado en /home/claude/build/modelo/reporte_evaluacion.txt
+2026-08-17 00:13:08,908 | INFO | Matriz de confusión guardada en /home/claude/build/modelo/matriz_confusion_arbol_de_decisión.png
+2026-08-17 00:13:09,006 | INFO | Matriz de confusión guardada en /home/claude/build/modelo/matriz_confusion_random_forest.png
+2026-08-17 00:13:09,006 | INFO | Listo. Mejor modelo por F1 macro: Random Forest

@@ -1,0 +1,111 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-deep);
+}
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 24px 8px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+
+  .brand-mark { font-size: 22px; }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-display);
+
+    strong { font-size: 15px; line-height: 1.2; }
+    span { font-size: 11px; color: var(--muted); font-family: var(--font-mono); letter-spacing: 0.02em; }
+  }
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-m);
+    color: var(--ink-dim);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.12s ease, color 0.12s ease;
+
+    .icon { width: 16px; text-align: center; color: var(--muted); }
+
+    &:hover { background: var(--bg-panel-2); color: var(--ink); }
+    &.active {
+      background: var(--accent-water-dim);
+      color: var(--ink);
+      .icon { color: var(--accent-water); }
+    }
+  }
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+
+  p { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+}
+
+.nav-toggle {
+  display: none;
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 20;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--line-strong);
+  background: var(--bg-panel-3);
+  color: var(--ink);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 32px 40px 64px;
+}
+
+@media (max-width: 880px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 15;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: 0 0 40px rgba(0,0,0,0.4);
+
+    &.open { transform: translateX(0); }
+  }
+  .nav-toggle { display: block; }
+  .content { padding: 80px 18px 48px; }
+}

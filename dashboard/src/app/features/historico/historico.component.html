@@ -1,0 +1,64 @@
+<header class="page-head">
+  <span class="eyebrow">Histórico 2003–2026</span>
+  <h1>Evolución de la sequía por estado</h1>
+  <p class="lede">Explora cómo ha cambiado la severidad de la sequía a lo largo de dos décadas.</p>
+</header>
+
+<div class="controls card">
+  <label for="ambito">Ámbito</label>
+  <select id="ambito" [(ngModel)]="ambito" (ngModelChange)="onCambioAmbito()">
+    <option>Nacional</option>
+    @for (e of entidades; track e) {
+      <option [value]="e">{{ e }}</option>
+    }
+  </select>
+</div>
+
+@if (!cargando && serieActual.length) {
+  <section class="card">
+    <div class="section-head">
+      <h2>Franja de severidad · {{ ambito }}</h2>
+      <p>Cada línea es una quincena. Pasa el cursor para ver el valor exacto.</p>
+    </div>
+    <app-severity-stripes [puntos]="puntosStripes" style="--stripe-height: 48px"></app-severity-stripes>
+  </section>
+
+  <section class="card" style="margin-top: 20px">
+    <div class="section-head">
+      <h2>Serie de índice de severidad</h2>
+      <p>Promedio de severidad (0 = sin sequía, 5 = D4 excepcional) por periodo.</p>
+    </div>
+    <app-forecast-chart [historico]="chartHistorico" [forecast]="[]" style="--chart-height: 340px"></app-forecast-chart>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Resumen del periodo</h2>
+      <ul class="stat-list">
+        <li><span>Promedio histórico</span><strong>{{ promedio.toFixed(2) }}</strong></li>
+        <li><span>% del tiempo en sequía (D0+)</span><strong>{{ pctTiempoEnSequia.toFixed(0) }}%</strong></li>
+        @if (max) {
+          <li>
+            <span>Pico más severo</span>
+            <strong [style.color]="color(max.avg)">{{ max.avg.toFixed(2) }} · {{ fechaCorta(max.fecha) }}</strong>
+          </li>
+        }
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Cómo leer el índice</h2>
+      <ul class="escala">
+        <li><span class="dot" style="background: var(--d-none)"></span> 0.0 – Sin sequía</li>
+        <li><span class="dot" style="background: var(--d0)"></span> 1.0 – D0 Anormalmente seco</li>
+        <li><span class="dot" style="background: var(--d1)"></span> 2.0 – D1 Sequía moderada</li>
+        <li><span class="dot" style="background: var(--d2)"></span> 3.0 – D2 Sequía severa</li>
+        <li><span class="dot" style="background: var(--d3)"></span> 4.0 – D3 Sequía extrema</li>
+        <li><span class="dot" style="background: var(--d4)"></span> 5.0 – D4 Sequía excepcional</li>
+      </ul>
+    </div>
+  </section>
+}
+
+@if (cargando) {
+  <p class="loading">Cargando serie histórica…</p>
+}

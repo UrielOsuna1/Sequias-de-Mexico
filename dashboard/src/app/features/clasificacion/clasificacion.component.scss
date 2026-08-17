@@ -1,0 +1,161 @@
+.note-card {
+  margin-bottom: 20px;
+
+  .disclaimer {
+    background: var(--bg-panel-2);
+    border-left: 3px solid var(--d1);
+    padding: 12px 14px;
+    border-radius: var(--radius-s);
+    font-size: 13px;
+    color: var(--ink-dim);
+    margin: 0;
+  }
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.metric-card {
+  background: var(--bg-panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .metric-label { font-size: 12px; color: var(--muted); }
+  .metric-value { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+  .metric-value.small { font-size: 14px; font-weight: 500; }
+}
+
+.importancia-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.importancia-row {
+  display: grid;
+  grid-template-columns: 120px 1fr 50px;
+  align-items: center;
+  gap: 12px;
+}
+
+.importancia-nombre {
+  font-size: 12.5px;
+  color: var(--ink-dim);
+}
+
+.importancia-bar-track {
+  height: 10px;
+  border-radius: 6px;
+  background: var(--bg-panel-2);
+  overflow: hidden;
+}
+
+.importancia-bar {
+  height: 100%;
+  background: var(--d1);
+  border-radius: 6px;
+}
+
+.importancia-valor {
+  font-size: 12.5px;
+  text-align: right;
+  color: var(--ink-dim);
+}
+
+.cm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th, td {
+    padding: 10px 12px;
+    text-align: center;
+    border: 1px solid var(--line);
+  }
+
+  th {
+    background: var(--bg-panel-2);
+    font-weight: 600;
+  }
+
+  th:first-child, td:first-child {
+    text-align: left;
+    background: var(--bg-panel-2);
+    font-weight: 600;
+  }
+}
+
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+
+  input[type='text'] {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+}
+
+.tabla-municipios {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .vacio {
+    text-align: center;
+    color: var(--muted);
+    padding: 24px;
+  }
+}
+
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}

@@ -1,0 +1,60 @@
+REPORTE DE EVALUACIÓN - MODELO SUPERVISADO DE CLASIFICACIÓN
+Clasificación de severidad de sequía por municipio (3 clases)
+======================================================================
+Registros de entrenamiento: 751,215
+Registros de prueba (no vistos):        190,151
+Features: nivel_lag1, nivel_lag2, nivel_lag3, tendencia, mes_sin, mes_cos, entidad_cod
+Clases: {0: 'Sin sequía', 1: 'D0 · Anormalmente seco', 2: 'D1+ · Moderada o peor'}
+
+--- Árbol de Decisión ---
+Accuracy global:        0.8682
+Precisión (macro avg):  0.8140
+Recall (macro avg):     0.8132
+F1-score (macro avg):   0.8136
+
+Reporte por clase:
+                        precision    recall  f1-score   support
+
+            Sin sequía       0.92      0.92      0.92    110715
+D0 · Anormalmente seco       0.63      0.62      0.63     29403
+ D1+ · Moderada o peor       0.89      0.89      0.89     50033
+
+              accuracy                           0.87    190151
+             macro avg       0.81      0.81      0.81    190151
+          weighted avg       0.87      0.87      0.87    190151
+
+Matriz de confusión (filas=real, columnas=predicho):
+[[101981   6862   1872]
+ [  7395  18344   3664]
+ [  1449   3827  44757]]
+
+--- Random Forest ---
+Accuracy global:        0.8689
+Precisión (macro avg):  0.8167
+Recall (macro avg):     0.8115
+F1-score (macro avg):   0.8140
+
+Reporte por clase:
+                        precision    recall  f1-score   support
+
+            Sin sequía       0.92      0.92      0.92    110715
+D0 · Anormalmente seco       0.65      0.61      0.63     29403
+ D1+ · Moderada o peor       0.89      0.89      0.89     50033
+
+              accuracy                           0.87    190151
+             macro avg       0.82      0.81      0.81    190151
+          weighted avg       0.87      0.87      0.87    190151
+
+Matriz de confusión (filas=real, columnas=predicho):
+[[102388   6440   1887]
+ [  7626  18082   3695]
+ [  1768   3505  44760]]
+
+Importancia de variables (Random Forest):
+  nivel_lag1      0.4924
+  nivel_lag2      0.2211
+  nivel_lag3      0.1266
+  tendencia       0.1050
+  entidad_cod     0.0261
+  mes_sin         0.0160
+  mes_cos         0.0128
